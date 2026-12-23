@@ -32,6 +32,7 @@
    (and
     (>= 0.91)
     :with-test))
+  (hegel :with-test)
   (yojson :with-test)
   (iter :with-test)
   (gen :with-test)
