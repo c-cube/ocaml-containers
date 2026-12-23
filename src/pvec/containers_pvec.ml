@@ -318,7 +318,7 @@ let iteri_rev f (self : 'a t) : unit =
   for i = A.length self.tail - 1 downto 0 do
     f (i + tail_off) (Array.unsafe_get self.tail i)
   done;
-  iteri_rev_rec_ f (tail_off - 1) self.t
+  iteri_rev_rec_ f 0 self.t
 
 let fold_lefti f x m =
   let acc = ref x in

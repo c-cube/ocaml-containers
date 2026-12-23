@@ -1,0 +1,5 @@
+(tests
+ (names hegel_rev_17)
+ (flags :standard -strict-sequence -warn-error -a+8 -w -48)
+ (package containers)
+ (libraries containers containers.pvec hegel))
