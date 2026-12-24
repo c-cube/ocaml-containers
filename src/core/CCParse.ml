@@ -37,8 +37,8 @@ module Position = struct
       match String.index_from s !i '\n' with
       | exception Not_found -> i := String.length s
       | j ->
-        CCVector.push lines j;
-        i := j + 1
+        i := j + 1;
+        CCVector.push lines !i
     done;
     CCVector.to_array lines
 
@@ -52,14 +52,11 @@ module Position = struct
 
   let int_cmp_ : int -> int -> int = compare
 
-  (* TODO: use pos_cs.line_offsets *)
-  (* actually re-compute line and column from the buffer *)
   let compute_line_and_col_ (cs : common_state) (off : int) : int * int =
     let offsets = line_offsets_ cs in
     assert (offsets.(0) = 0);
     match CCArray.bsearch ~cmp:int_cmp_ off offsets with
-    | `At 0 -> 0, 0
-    | `At n -> n - 1, off - offsets.(n - 1) - 1
+    | `At n -> n, 0
     | `Just_after n -> n, off - offsets.(n)
     | `Empty -> assert false
     | `All_bigger -> assert false (* off >= 0, and offsets[0] == 0 *)

@@ -142,7 +142,16 @@ eq' (0, 5)
 
 eq
   ~printer:Q.Print.(list @@ pair int int)
-  [ 0, 2; 1, 3; 2, 1; 3, 0; 4, 0; 5, 2 ]
+  [ 0, 0; 0, 1; 0, 2; 1, 0; 1, 1; 2, 0; 3, 0 ]
+  (let p = both (many (pos <* any_char)) pos in
+   match parse_string p "ab\nc\n\n" with
+   | Ok (ps, last) -> List.map Position.line_and_column (ps @ [ last ])
+   | Error _ -> assert false)
+;;
+
+eq
+  ~printer:Q.Print.(list @@ pair int int)
+  [ 0, 2; 1, 2; 2, 0; 3, 0; 4, 0; 5, 1 ]
   (let p = each_line (skip_space *> pos) in
    match parse_string p "  a\n  b\nc\n\n\n a" with
    | Ok ps -> List.map Position.line_and_column ps
