@@ -223,13 +223,24 @@ let iteri ~f (m : 'a t) : unit =
   done
 
 let iteri_rev ~f (m : 'a t) : unit =
-  (* like {!iteri} but last element comes first *)
-  let rec aux high m =
-    A.iteri_rev (fun i sub -> aux (combine_idx i high) sub) m.subs;
-    (* only now, explore current leaves *)
-    A.iteri_rev (fun i x -> f (combine_idx high i) x) m.leaves
+  (* [split_idx] fills one level at a time. Visit the deepest level
+     first, and walk each level from right to left. *)
+  let index = ref m.size in
+  let rec visit depth node =
+    if depth = 0 then
+      A.iteri_rev
+        (fun _ x ->
+          decr index;
+          f !index x)
+        node.leaves
+    else
+      A.iteri_rev (fun _ sub -> visit (depth - 1) sub) node.subs
   in
-  aux 0 m
+  let rec levels depth last =
+    if last >= A.max_length then levels (depth + 1) (high_idx_ last);
+    visit depth m
+  in
+  levels 0 (m.size - 1)
 
 let foldi ~f ~x m =
   let acc = ref x in

@@ -58,6 +58,26 @@ q
 
 q Q.(list_small int) (fun l -> l = to_list (of_list l));;
 
+(* Regression for #517: a new level starts at index 1024. *)
+t @@ fun () ->
+let xs = List.init 1025 Fun.id in
+to_list (of_list xs) = xs
+;;
+
+t @@ fun () ->
+List.iter
+  (fun n ->
+    let v = of_list (List.init n (fun i -> i + 1)) in
+    let next = ref n in
+    iteri_rev v ~f:(fun i x ->
+        decr next;
+        assert_equal !next i;
+        assert_equal (i + 1) x);
+    assert_equal 0 !next)
+  [ 0; 32; 33; 1024; 1025; 32769 ];
+true
+;;
+
 q _listuniq (fun l ->
     List.sort Stdlib.compare l
     = (l |> Iter.of_list |> of_iter |> to_iter |> Iter.to_list
