@@ -267,8 +267,13 @@ module LRU (X : HASH) = struct
   let get c x =
     let n = H.find c.table x in
     (* put n at the back of the queue *)
-    remove_ n;
-    push_ c n;
+    (match c.first with
+    | Some first when Stdlib.( == ) first n ->
+      (* the queue is circular: advancing [first] puts [n] at the back *)
+      c.first <- Some n.next
+    | _ ->
+      remove_ n;
+      push_ c n);
     n.value
 
   let set c x y =

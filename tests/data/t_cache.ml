@@ -56,3 +56,26 @@ assert_equal 0 (size c);
 let y = with_cache c f () in
 assert_equal 2 y;
 true
+;;
+
+(* #515: a hit on the least recently used entry must refresh it *)
+t @@ fun () ->
+let c = lru ~eq:CCInt.equal 2 in
+let get x = ignore (with_cache c CCFun.id x) in
+List.iter get [ 1; 2; 1; 3 ];
+let keys = ref [] in
+iter c (fun k _ -> keys := k :: !keys);
+assert_equal [ 1; 3 ] (List.sort CCInt.compare !keys);
+true
+;;
+
+(* #515: every entry must remain evictable *)
+t @@ fun () ->
+let c = lru ~eq:CCInt.equal 3 in
+let get x = ignore (with_cache c CCFun.id x) in
+List.iter get [ 2; 3; 1; 2; 1 ];
+List.iter get [ 10; 11; 12; 13; 14; 15 ];
+let keys = ref [] in
+iter c (fun k _ -> keys := k :: !keys);
+assert_equal [ 13; 14; 15 ] (List.sort CCInt.compare !keys);
+true
