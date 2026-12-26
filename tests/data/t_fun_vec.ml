@@ -44,6 +44,28 @@ q
     true)
 ;;
 
+(* Regression for #507: forward indices must not restart at leaf boundaries. *)
+t @@ fun () ->
+let v = of_list (List.init 33 Fun.id) in
+iteri v ~f:(fun i x -> assert_equal x i);
+true
+;;
+
+t @@ fun () ->
+List.iter
+  (fun n ->
+    let v = of_list (List.init n (fun i -> i + 1)) in
+    let count =
+      foldi v ~x:0 ~f:(fun next i x ->
+          assert_equal next i;
+          assert_equal (i + 1) x;
+          next + 1)
+    in
+    assert_equal n count)
+  [ 0; 32; 33; 64; 65; 1024; 1025; 32769 ];
+true
+;;
+
 q
   Q.(pair (fun1 Observable.int bool) (list_small int))
   (fun (f, l) ->

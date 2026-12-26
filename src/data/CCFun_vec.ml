@@ -212,14 +212,15 @@ let pop (v : 'a t) : ('a * 'a t) option =
     Some (pop_ (v.size - 1) v)
 
 let iteri ~f (m : 'a t) : unit =
-  (* basically, a 32-way BFS traversal.
-     The queue contains subtrees to explore, along with their high_idx_ offsets *)
-  let q : (int * 'a t) Queue.t = Queue.create () in
-  Queue.push (0, m) q;
+  (* In breadth-first order every chunk except the last is full. *)
+  let q = Queue.create () in
+  let chunk = ref 0 in
+  Queue.push m q;
   while not (Queue.is_empty q) do
-    let high, m = Queue.pop q in
-    A.iteri (fun i x -> f (combine_idx high i) x) m.leaves;
-    A.iteri (fun i sub -> Queue.push (combine_idx i high, sub) q) m.subs
+    let node = Queue.pop q in
+    A.iteri (fun i x -> f (combine_idx !chunk i) x) node.leaves;
+    incr chunk;
+    A.iter (fun sub -> Queue.push sub q) node.subs
   done
 
 let iteri_rev ~f (m : 'a t) : unit =
