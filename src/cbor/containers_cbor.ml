@@ -99,7 +99,9 @@ let decode_exn (s : string) : t =
     | _ when low < 24 -> Int64.of_int low
     | 24 -> Int64.of_int (read_i8 ())
     | 25 -> Int64.of_int (read_i16 ())
-    | 26 -> Int64.of_int32 (read_i32 ())
+    | 26 ->
+      (* the argument is an unsigned 32-bit integer: do not sign-extend *)
+      Int64.logand (Int64.of_int32 (read_i32 ())) 0xFFFF_FFFFL
     | 27 -> read_i64 ()
     | 28 | 29 | 30 -> failwith "cbor: invalid length"
     | 31 ->

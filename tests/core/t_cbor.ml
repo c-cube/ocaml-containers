@@ -132,6 +132,47 @@ match Cbor.decode "\x01\x02" with
 | Ok _ | Error _ -> false
 ;;
 
+t ~name:"decode 4-byte unsigned arguments" @@ fun () ->
+List.for_all
+  (fun (s, n) ->
+    match Cbor.decode s with
+    | Ok (`Int m) -> Int64.equal m n
+    | Ok _ | Error _ -> false)
+  [
+    "\x1a\x7f\xff\xff\xff", 2147483647L;
+    "\x1a\x80\x00\x00\x00", 2147483648L;
+    "\x1a\xb2\xd0\x5e\x00", 3_000_000_000L;
+    "\x1a\xff\xff\xff\xff", 4294967295L;
+    "\x3a\x7f\xff\xff\xff", -2147483648L;
+    "\x3a\x80\x00\x00\x00", -2147483649L;
+    "\x3a\xff\xff\xff\xff", -4294967296L;
+  ]
+;;
+
+t ~name:"roundtrip of ints around the 32-bit boundaries" @@ fun () ->
+List.for_all
+  (fun n ->
+    let value = `Int n in
+    let s = Cbor.encode value in
+    eq_c value (Cbor.decode_exn s)
+    &&
+    match Cbor.decode s with
+    | Ok v -> eq_c value v
+    | Error _ -> false)
+  [
+    2147483647L;
+    2147483648L;
+    3_000_000_000L;
+    4294967295L;
+    4294967296L;
+    -2147483648L;
+    -2147483649L;
+    -3_000_000_000L;
+    -4294967296L;
+    -4294967297L;
+  ]
+;;
+
 t ~name:"simple values" @@ fun () ->
 List.for_all
   (fun i ->
