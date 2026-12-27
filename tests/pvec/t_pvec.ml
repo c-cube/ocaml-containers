@@ -110,6 +110,17 @@ q arb_list_with_idx (fun (l1, i) ->
       true)
 ;;
 
+(* indices, with a tree of depth 0 to 3 *)
+let () =
+  List.iter
+    (fun n ->
+      let l = List.init n (fun i -> i, i) in
+      let v = of_list (List.init n (fun i -> i)) in
+      let name = spf "%s %d" __LOC__ n in
+      eq ~name l (List.rev (fold_lefti (fun acc i x -> (i, x) :: acc) [] v));
+      eq ~name l (fold_revi (fun acc i x -> (i, x) :: acc) [] v))
+    [ 0; 1; 16; 17; 32; 33; 100; 272; 273; 5_000 ]
+
 module Ref_impl = struct
   type +'a t = 'a list
 

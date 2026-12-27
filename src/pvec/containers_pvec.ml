@@ -265,7 +265,7 @@ let rec iteri_rec_ f idx (self : _ tree) =
   | Empty -> ()
   | Leaf a ->
     for i = 0 to A.length a - 1 do
-      let j = idx lor i in
+      let j = (idx lsl num_bits) lor i in
       f j (Array.unsafe_get a i)
     done
   | Node a ->
@@ -304,7 +304,7 @@ let rec iteri_rev_rec_ f idx (self : _ tree) =
   | Empty -> ()
   | Leaf a ->
     for i = A.length a - 1 downto 0 do
-      let j = idx lor i in
+      let j = (idx lsl num_bits) lor i in
       f j (Array.unsafe_get a i)
     done
   | Node a ->
@@ -318,7 +318,7 @@ let iteri_rev f (self : 'a t) : unit =
   for i = A.length self.tail - 1 downto 0 do
     f (i + tail_off) (Array.unsafe_get self.tail i)
   done;
-  iteri_rev_rec_ f (tail_off - 1) self.t
+  iteri_rev_rec_ f 0 self.t
 
 let fold_lefti f x m =
   let acc = ref x in
